@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>નિરીક્ષક અરજી ચકાસણી સહાયક</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Noto Sans Gujarati","Shruti","Nirmala UI",Arial,sans-serif;background:#f4f7fb;color:#182230}
+  .wrap{max-width:1180px;margin:0 auto;padding:22px}
+  header{background:linear-gradient(135deg,#173b67,#2563a8);color:#fff;border-radius:18px;padding:24px;box-shadow:0 8px 25px #0002}
+  header h1{margin:0 0 7px;font-size:28px}
+  header p{margin:0;opacity:.9}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+  .card{background:#fff;border-radius:16px;padding:18px;box-shadow:0 4px 16px #0000000d;border:1px solid #e5eaf1}
+  .full{grid-column:1/-1}
+  h2{font-size:19px;margin:0 0 14px;color:#173b67}
+  label{display:block;font-weight:700;margin:10px 0 6px}
+  input,select,textarea{width:100%;padding:11px 12px;border:1px solid #ccd5e1;border-radius:9px;font:inherit;background:#fff}
+  textarea{min-height:90px;resize:vertical}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .checks{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .check{display:flex;align-items:flex-start;gap:9px;padding:10px;border:1px solid #e2e8f0;border-radius:9px;background:#fafbfd}
+  .check input{width:auto;margin-top:4px}
+  .required{border-left:4px solid #2563a8}
+  .missing{border-left:4px solid #dc2626;background:#fff7f7}
+  .ok{border-left:4px solid #16a34a;background:#f4fff7}
+  .warning{background:#fff8e7;border:1px solid #f0c36a;color:#684b00;padding:13px;border-radius:10px}
+  .result{margin-top:14px;padding:16px;border-radius:12px;background:#f8fafc;border:1px solid #dbe3ec}
+  .status{font-weight:800;font-size:18px;margin-bottom:8px}
+  .green{color:#15803d}.red{color:#b91c1c}.orange{color:#b45309}
+  ul{margin:8px 0 0 20px}
+  .buttons{display:flex;flex-wrap:wrap;gap:10px;margin-top:15px}
+  button{border:0;border-radius:9px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer}
+  .primary{background:#173b67;color:white}.secondary{background:#e8eef6;color:#173b67}.danger{background:#fee2e2;color:#991b1b}
+  .small{font-size:13px;color:#667085}
+  .hidden{display:none}
+  .diff{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .diffbox{padding:12px;border-radius:10px;background:#f8fafc;border:1px solid #e2e8f0}
+  footer{text-align:center;padding:22px;color:#667085;font-size:14px}
+  @media(max-width:800px){.grid,.row,.diff{grid-template-columns:1fr}.checks{grid-template-columns:1fr}}
+  @media print{
+    body{background:#fff}.buttons,header p,.small,footer{display:none!important}
+    .card{box-shadow:none;border:1px solid #ddd}.wrap{max-width:none;padding:5px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>નિરીક્ષક અરજી ચકાસણી સહાયક</h1>
+  <p>નામ • પિતાનું નામ • માતાનું નામ • અટક • જાતિ • સંબંધિત પુરાવાની ચકાસણી</p>
+</header>
+
+<div class="grid">
+  <section class="card">
+    <h2>1. અરજીની મૂળ માહિતી</h2>
+    <label>વિદ્યાર્થીનું નામ</label><input id="student" placeholder="ઉદાહરણ: રાકેશ પટેલ">
+    <label>હાલના શાળા રેકોર્ડ મુજબ નામ</label><input id="oldName" placeholder="હાલનું નામ">
+    <label>અરજીમાં માંગેલ નવું નામ</label><input id="newName" placeholder="સુધારેલું નામ">
+    <label>સુધારો કયા પ્રકારનો છે?</label>
+    <select id="type" onchange="loadChecklist()">
+      <option value="name">વિદ્યાર્થીનું નામ</option>
+      <option value="father">પિતાનું નામ</option>
+      <option value="mother">માતાનું નામ</option>
+      <option value="surname">અટક</option>
+      <option value="caste">જાતિ</option>
+      <option value="combined">પિતા/માતા નામ + અટક/જાતિ (સંયુક્ત)</option>
+    </select>
+    <label>અરજી/કેસ અંગે નોંધ</label>
+    <textarea id="note" placeholder="વિશેષ માહિતી હોય તો અહીં લખો..."></textarea>
+  </section>
+
+  <section class="card">
+    <h2>2. નામ/અટકની તુલના</h2>
+    <div id="comparison" class="diff">
+      <div class="diffbox"><b>હાલનો રેકોર્ડ</b><div id="oldShow" class="small">—</div></div>
+      <div class="diffbox"><b>માગેલ સુધારો</b><div id="newShow" class="small">—</div></div>
+    </div>
+    <div id="compareResult" class="result">નામની વિગતો દાખલ કરો.</div>
+    <div class="warning" style="margin-top:12px">
+      <b>નોંધ:</b> આ ટૂલ પરિપત્રમાં દર્શાવેલ દસ્તાવેજોની checklist અને પ્રાથમિક ચકાસણી માટે છે. અંતિમ નિર્ણય અધિકૃત ચકાસણી/પરિપત્ર મુજબ લેવો.
+    </div>
+  </section>
+
+  <section class="card full">
+    <h2>3. જરૂરી પુરાવા — મળ્યા છે કે નહીં?</h2>
+    <div id="checklist" class="checks"></div>
+    <div class="buttons">
+      <button class="primary" onclick="checkApplication()">ચકાસણી કરો</button>
+      <button class="secondary" onclick="selectAll()">બધા “મળેલ” કરો</button>
+      <button class="secondary" onclick="clearChecks()">બધા સાફ કરો</button>
+    </div>
+    <div id="result" class="result hidden"></div>
+  </section>
+
+  <section class="card full">
+    <h2>4. અરજદારને આપવાનો તૈયાર જવાબ</h2>
+    <textarea id="reply" style="min-height:190px" placeholder="ચકાસણી કર્યા પછી અહીં જવાબ આપમેળે આવશે."></textarea>
+    <div class="buttons">
+      <button class="primary" onclick="copyReply()">જવાબ Copy કરો</button>
+      <button class="secondary" onclick="window.print()">Print / PDF</button>
+      <button class="danger" onclick="resetAll()">નવી અરજી</button>
+    </div>
+  </section>
+</div>
+
+<footer>CREATED BY-HARSH • 8849985936</footer>
+</div>
+
+<script>
+const DATA = {
+ name: [
+  "નિયત ફોર્મ (જરૂરી તમામ ભરેલ વિગતો અને સહી/સિક્કા સાથે)",
+  "₹100/-ના સ્ટેમ્પ પેપર પર અસલ એફિડેવિટ",
+  "વિદ્યાર્થીની જૂની જન્મ તારીખનો દાખલો",
+  "વિદ્યાર્થીની નવી જન્મ તારીખનો દાખલો (જરૂર હોય ત્યારે)",
+  "વાલીનું ઓળખપત્ર/પુરાવો",
+  "અસલ શાળા વયપત્રક (માત્ર રૂબરૂ તપાસ કરવા)",
+  "અધતન ગેઝેટની નકલ",
+  "કોર્ટનો હુકમ (લાગુ પડે ત્યારે)"
+ ],
+ father: [
+  "નિયત ફોર્મ",
+  "₹100/-ના સ્ટેમ્પ પેપર પર અસલ એફિડેવિટ",
+  "વિદ્યાર્થીનો નવો જન્મ તારીખનો દાખલો (ફરજિયાત)",
+  "અધતન ગેઝેટ (પ્રમાણિત)",
+  "પિતાની L.C.ની નકલ",
+  "વાલી ફોર્મ અથવા પ્રવેશ ફોર્મની નકલ",
+  "અસલ શાળા વયપત્રક (માત્ર રૂબરૂ તપાસ કરવા)",
+  "છૂટાછેડાના કેસમાં કોર્ટનો હુકમ",
+  "નવા લગ્નના કેસમાં લગ્ન પ્રમાણપત્ર",
+  "મૃત્યુના કેસમાં પિતાનું અવસાન પ્રમાણપત્ર",
+  "વિદ્યાર્થીનું દત્તકવિધાન",
+  "ડિવોર્સના કેસમાં હયાત પિતાની સંમતિ (સોગંદનામા સ્વરૂપે); અપવાદરૂપ કિસ્સામાં માતાનું સોગંદનામું"
+ ],
+ mother: [
+  "નિયત ફોર્મ",
+  "₹100/-ના સ્ટેમ્પ પેપર પર અસલ એફિડેવિટ",
+  "વિદ્યાર્થીની માતાના નામ સાથેનો નવો જન્મનો દાખલો",
+  "લગ્ન પ્રમાણપત્ર",
+  "માતાનું અધતન ગેઝેટ (પ્રમાણિત) ની નકલ",
+  "માતાની L.C.ની નકલ",
+  "વાલી ફોર્મ અથવા પ્રવેશ ફોર્મ",
+  "અસલ શાળા વયપત્રક (માત્ર રૂબરૂ તપાસ કરવા)",
+  "પિતા હયાત હોય તો તેની સોગંદનામા સ્વરૂપે સંમતિ",
+  "પિતાના અવસાનનો દાખલો"
+ ],
+ surname: [
+  "નિયત ફોર્મ",
+  "₹100/-ના સ્ટેમ્પ પેપર પર અસલ એફિડેવિટ",
+  "પિતાની L.C.ની નકલ",
+  "વાલી ફોર્મ અથવા પ્રવેશ ફોર્મ",
+  "અસલ શાળા વયપત્રક (માત્ર રૂબરૂ તપાસ કરવા)",
+  "છૂટાછેડાના કેસમાં કોર્ટનો હુકમ",
+  "નવા લગ્નના કેસમાં લગ્ન પ્રમાણપત્ર",
+  "મૃત્યુના કેસમાં પિતાનું અવસાન પ્રમાણપત્ર",
+  "વિદ્યાર્થીની જૂની અને નવી જન્મ તારીખનો દાખલો (જરૂરિયાત મુજબ)"
+ ],
+ caste: [
+  "નિયત ફોર્મ",
+  "વિદ્યાર્થીનું જન્મ પ્રમાણપત્ર",
+  "વાલી/માતા-પિતા અથવા દાદા/ભાઈ/બહેનની L.C.ની નકલ (લાગુ પડે તે મુજબ)",
+  "₹100/-ના સ્ટેમ્પ પેપર પર અસલ એફિડેવિટ",
+  "વાલી ફોર્મ અથવા પ્રવેશ ફોર્મ",
+  "જાતિ અંગે સમાજકલ્યાણ વિભાગ અથવા લાગત મામલતદારશ્રીનો દાખલો",
+  "અસલ શાળા વયપત્રક (માત્ર રૂબરૂ તપાસ કરવા)"
+ ],
+ combined: [
+  "નિયત ફોર્મ",
+  "₹100/-ના સ્ટેમ્પ પેપર પર અસલ એફિડેવિટ",
+  "સંબંધિત વિદ્યાર્થી/વાલીનો જન્મ દાખલો",
+  "પિતાની/માતાની L.C. (લાગુ પડે તે મુજબ)",
+  "વાલી ફોર્મ અથવા પ્રવેશ ફોર્મ",
+  "અસલ શાળા વયપત્રક (માત્ર રૂબરૂ તપાસ કરવા)",
+  "અધતન ગેઝેટ (જરૂર હોય ત્યારે)",
+  "જાતિ સુધારો હોય તો સત્તાવાર જાતિનો દાખલો",
+  "લાગુ પડતો કોર્ટ હુકમ/લગ્ન પ્રમાણપત્ર/અવસાન પ્રમાણપત્ર",
+  "દત્તકવિધાનનો સંબંધિત પુરાવો (લાગુ પડે ત્યારે)"
+ ]
+};
+
+function loadChecklist(){
+  const box=document.getElementById("checklist");
+  box.innerHTML="";
+  DATA[document.getElementById("type").value].forEach((x,i)=>{
+    const d=document.createElement("label");
+    d.className="check required";
+    d.innerHTML=`<input type="checkbox" id="doc${i}"><span>${i+1}. ${x}</span>`;
+    box.appendChild(d);
+  });
+  document.getElementById("result").classList.add("hidden");
+  updateComparison();
+}
+function updateComparison(){
+  const a=document.getElementById("oldName").value.trim();
+  const b=document.getElementById("newName").value.trim();
+  document.getElementById("oldShow").textContent=a||"—";
+  document.getElementById("newShow").textContent=b||"—";
+  const out=document.getElementById("compareResult");
+  if(!a&&!b){out.textContent="નામની વિગતો દાખલ કરો.";return;}
+  if(a && b && normalize(a)===normalize(b)){
+    out.innerHTML='<span class="green"><b>✓ બંને નામ સરખાં દેખાય છે.</b></span>';
+  } else if(a && b){
+    const ca=compact(a), cb=compact(b);
+    let msg = ca===cb ? "લખાણમાં સ્પેસ/નાની ફોર્મેટિંગનો તફાવત છે." : "નામમાં તફાવત જોવા મળે છે. સંબંધિત પુરાવા અને પરિપત્ર મુજબ ચકાસણી કરો.";
+    out.innerHTML='<span class="orange"><b>⚠ ચકાસણી જરૂરી:</b></span> '+msg;
+  } else {
+    out.textContent="બંને નામ આપવાથી તુલના વધુ ઉપયોગી રહેશે.";
+  }
+}
+function normalize(s){return s.replace(/\\s+/g," ").trim();}
+function compact(s){return s.replace(/\\s+/g,"").trim();}
+function checkApplication(){
+  const type=document.getElementById("type").value;
+  const docs=DATA[type];
+  let missing=[], got=0;
+  docs.forEach((d,i)=>{
+    const cb=document.getElementById("doc"+i);
+    if(cb.checked) got++; else missing.push(d);
+  });
+  const r=document.getElementById("result");
+  r.classList.remove("hidden");
+  if(missing.length===0){
+    r.innerHTML='<div class="status green">✓ Checklist મુજબ જરૂરી દસ્તાવેજો મળેલ છે.</div><div>આ ટૂલની પ્રાથમિક checklist પૂર્ણ છે. મૂળ દસ્તાવેજોની સચ્ચાઈ, પ્રમાણિત નકલ, સહી/સિક્કા અને પરિપત્રની અન્ય શરતોની અધિકૃત ચકાસણી કરવી.</div>';
+    makeReply([]);
+  }else{
+    r.innerHTML='<div class="status red">⚠ અરજી અધૂરી છે — '+missing.length+' દસ્તાવેજ/શરત બાકી છે.</div><b>બાકી રહેલ બાબતો:</b><ul>'+missing.map(x=>'<li>'+x+'</li>').join("")+'</ul>';
+    makeReply(missing);
+  }
+}
+function makeReply(missing){
+  const student=document.getElementById("student").value.trim()||"વિદ્યાર્થી";
+  const typeText=document.getElementById("type").selectedOptions[0].text;
+  let text=`પ્રતિ,\nઅરજદારશ્રી,\n\nવિષય: ${student}ના ${typeText} બાબતની અરજી અંગે.\n\nઆપની અરજીની પ્રાથમિક ચકાસણી કરતાં પરિપત્ર મુજબ જરૂરી દસ્તાવેજોની ચકાસણી કરવામાં આવી છે.`;
+  if(missing.length){
+    text+=`\n\nનીચે દર્શાવેલ દસ્તાવેજો/બાબતો રજૂ થયેલ નથી અથવા checklist મુજબ બાકી છે:\n`;
+    missing.forEach((x,i)=>text+=`${i+1}. ${x}\n`);
+    text+=`\nઅતઃ ઉપરોક્ત બાકી દસ્તાવેજો/પૂરાવા પરિપત્ર મુજબ રજૂ કરી અરજી પૂર્ણ સ્વરૂપે ફરી રજૂ કરવા વિનંતી છે.\n\nનોંધ: અંતિમ નિર્ણય અધિકૃત ચકાસણી અને લાગુ પડતા પરિપત્રની શરતોને આધીન રહેશે.`;
+  }else{
+    text+=`\n\nChecklist મુજબ જરૂરી દસ્તાવેજો ઉપલબ્ધ છે. મૂળ દસ્તાવેજો, પ્રમાણિત નકલો, સહી/સિક્કા તથા પરિપત્રની લાગુ પડતી તમામ શરતોની અંતિમ અધિકૃત ચકાસણી બાદ આગળની કાર્યવાહી કરવી.`;
+  }
+  const note=document.getElementById("note").value.trim();
+  if(note) text+=`\n\nવિશેષ નોંધ: ${note}`;
+  text+=`\n\nસ્થળ: __________________\nતારીખ: ________________\n\nનિરીક્ષકની સહી/સિક્કો: __________________`;
+  document.getElementById("reply").value=text;
+}
+function selectAll(){DATA[document.getElementById("type").value].forEach((_,i)=>document.getElementById("doc"+i).checked=true);checkApplication();}
+function clearChecks(){DATA[document.getElementById("type").value].forEach((_,i)=>document.getElementById("doc"+i).checked=false);document.getElementById("result").classList.add("hidden");}
+function copyReply(){
+  const t=document.getElementById("reply");
+  t.select();t.setSelectionRange(0,99999);
+  navigator.clipboard?.writeText(t.value).then(()=>alert("જવાબ Copy થઈ ગયો."));
+}
+function resetAll(){
+  if(!confirm("નવી અરજી શરૂ કરવી છે?"))return;
+  document.querySelectorAll("input,textarea").forEach(x=>x.value="");
+  document.getElementById("type").value="name";
+  loadChecklist();
+  document.getElementById("reply").value="";
+}
+document.getElementById("oldName").addEventListener("input",updateComparison);
+document.getElementById("newName").addEventListener("input",updateComparison);
+loadChecklist();
+</script>
+</body>
+</html>
